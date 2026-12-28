@@ -1,8 +1,8 @@
 from fastapi import FastAPI, HTTPException
-from api.api import router
 from contextlib import asynccontextmanager
 
-from db.db import create_db_and_tables
+from .routes import router
+from .db import create_db_and_tables
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):

@@ -8,7 +8,8 @@ dependencies = [
     "celery[redis]>=5.7.0",
     "dotenv>=0.9.9",
     "fastapi>=0.168.5",
-    "sqlalchemy>=2.1.10",
+    "psycopg[binary]>=3.3.11",
+    "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
 ]
 
