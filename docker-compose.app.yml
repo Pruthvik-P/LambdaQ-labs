@@ -1,0 +1,31 @@
+x-app: &app
+  build: .
+  image: job-queue
+  environment:
+    DATABASE_URL: postgresql+psycopg://jobs:jobs@postgres:5432/jobs
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  postgres:
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobs -d jobs"]
+      interval: 2s
+      retries: 15
+
+  api:
+    <<: *app
+    command: uvicorn src.app:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+
+  worker:
+    <<: *app
+    command: celery -A src.celery_app:celery worker --concurrency=4 --loglevel=info
+
+  beat:
+    <<: *app
+    command: celery -A src.celery_app:celery beat --loglevel=info
